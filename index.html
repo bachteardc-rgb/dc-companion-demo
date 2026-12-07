@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>2026 청년-어르신 디지털 동행 짝꿍</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface-2: #f1efe9;
+    --ink: #17201c;
+    --muted: #5e6b63;
+    --line: #e2dfd7;
+    --brand: #1b5e43;
+    --brand-light: #e7f2ec;
+    --accent: #d96b38;
+    --accent-light: #fdf0ea;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --wait: #b45309;
+    --wait-bg: #fef3c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111513;
+      --surface: #19201d;
+      --surface-2: #222b27;
+      --ink: #eef2ef;
+      --muted: #98a69e;
+      --line: #2c3732;
+      --brand: #4ade80;
+      --brand-light: #152b20;
+      --accent: #fb923c;
+      --accent-light: #2d1e17;
+      --ok: #4ade80;
+      --ok-bg: #132c1e;
+      --wait: #fbbf24;
+      --wait-bg: #2e2411;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    min-width: 0;
+    align-items: center;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-chip {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: var(--surface-2);
+  }
+  .nav-chip.primary {
+    background: var(--brand);
+    color: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    .nav-chip.primary { color: #0c1711; }
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 0; }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .hero-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 720px) {
+    .hero-grid { grid-template-columns: 1.15fr 1fr; align-items: stretch; }
+  }
+  .hero-copy { padding: 24px 20px; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--brand-light);
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.25;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+  .hero-desc { font-size: 14px; color: var(--muted); margin: 0; }
+  .hero-media { min-height: 210px; background: var(--surface-2); }
+  .hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  @media (min-width: 640px) {
+    .spec-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+  .spec-item {
+    padding: 12px 16px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .spec-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .spec-val { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 520px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+  .stat-num { font-size: 26px; font-weight: 800; line-height: 1.1; color: var(--brand); }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .sec {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    scroll-margin-top: 58px;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .sec h2 { font-size: 19px; margin: 0; }
+  .sec-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  .seg-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .seg-btn {
+    padding: 11px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg-btn.active {
+    border-color: var(--brand);
+    background: var(--brand-light);
+    color: var(--brand);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .chip-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cpick {
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cpick.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .submit-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .submit-btn { color: #0c1711; }
+  }
+  .toast {
+    margin-top: 12px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: none;
+  }
+  .timeline { display: grid; gap: 10px; }
+  .t-row {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    align-items: start;
+  }
+  .t-time { font-size: 14px; font-weight: 800; color: var(--accent); }
+  .t-title { font-weight: 700; font-size: 14px; }
+  .t-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 680px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .mini-card {
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px 14px;
+    background: var(--bg);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-light);
+    color: var(--brand);
+  }
+  .badge.wait { background: var(--wait-bg); color: var(--wait); }
+  .badge.accent { background: var(--accent-light); color: var(--accent); }
+  .steps { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: repeat(3, 1fr); }
+  }
+  .step-box { background: var(--surface-2); border-radius: 12px; padding: 14px; }
+  .step-no {
+    display: inline-flex;
+    width: 24px; height: 24px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .step-no { color: #0c1711; }
+  }
+  .ghost-btn {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<nav class="sticky-nav">
+  <div class="nav-inner">
+    <a class="nav-chip primary" href="#apply">바로 신청하기</a>
+    <a class="nav-chip" href="#intro">사업 취지</a>
+    <a class="nav-chip" href="#schedule">진행 일정</a>
+    <a class="nav-chip" href="#matches">실시간 매칭 현황</a>
+    <a class="nav-chip" href="#archive">활동 아카이브</a>
+    <a class="nav-chip" href="#wayfinding">오시는 길</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">동국대 사회복지학과 × 대치노인복지관 (예산 0원 프로젝트)</span>
+        <h1>청년-어르신<br/>디지털 동행 짝꿍</h1>
+        <p class="hero-desc">키오스크 주문부터 보이스피싱 예방, AI 손주카드 만들기까지. 구글폼 없이 이 페이지에서 바로 신청하고 1:1 짝꿍 매칭까지 실시간으로 연결됩니다.</p>
+      </div>
+      <div class="hero-media">
+        <img src="hero.png" alt="청년 멘토와 어르신이 함께 스마트폰을 보며 웃는 일러스트" />
+      </div>
+    </div>
+    <div class="spec-strip">
+      <div class="spec-item"><div class="spec-label">Date</div><div class="spec-val">매주 토요일 (4주 과정)</div></div>
+      <div class="spec-item"><div class="spec-label">Time</div><div class="spec-val">10:00 – 11:30 / 14:00 – 15:30</div></div>
+      <div class="spec-item"><div class="spec-label">Method</div><div class="spec-val">1:1 대면 · 짝꿍 매칭</div></div>
+      <div class="spec-item"><div class="spec-label">Venue</div><div class="spec-val">대치노인복지관 3층</div></div>
+    </div>
+  </section>
+
+  <section class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="stTotal">-</div><div class="stat-lbl">누적 신청자 (정원 20명)</div></div>
+    <div class="stat-box"><div class="stat-num" id="stMatches">-</div><div class="stat-lbl">매칭 완료 짝꿍 팀</div></div>
+    <div class="stat-box"><div class="stat-num" id="stMentors">-</div><div class="stat-lbl">청년 멘토</div></div>
+    <div class="stat-box"><div class="stat-num" id="stWaiting">-</div><div class="stat-lbl">매칭 대기 중</div></div>
+  </section>
+
+  <section class="sec" id="intro">
+    <div class="sec-head">
+      <div>
+        <h2>왜 ‘동행 짝꿍’인가요?</h2>
+        <p class="sec-sub">단체 강의실에 앉아 PPT만 보는 수업이 아니라, 내 옆 짝꿍과 실제 매장에서 해보는 생활 밀착 동행</p>
+      </div>
+    </div>
+    <p style="margin:0; font-size:14px;">
+      어르신들이 스마트폰을 배우고도 집으로 돌아가면 금방 잊어버리는 이유는 <strong>‘내 속도에 맞춰 옆에서 한 번 더 기다려 주는 사람’</strong>이 없기 때문입니다.
+      동국대 사회복지학과 청년 멘토와 어르신이 1:1 짝꿍이 되어, 카페 키오스크 주문부터 스미싱 문자 구별, 손주에게 보낼 AI 축하카드 제작까지 함께 완주합니다.
+    </p>
+  </section>
+
+  <section class="sec" id="apply">
+    <div class="sec-head">
+      <div>
+        <h2>참가 신청 & 실시간 자동 매칭</h2>
+        <p class="sec-sub">구글폼 이동 없이 여기서 바로 접수되며, 조건이 맞는 대기 짝꿍이 있으면 즉시 매칭됩니다.</p>
+      </div>
+    </div>
+    <div class="seg-group">
+      <button type="button" class="seg-btn active" data-role="청년 멘토">🎓 청년 멘토로 신청</button>
+      <button type="button" class="seg-btn" data-role="어르신 참여자">🌷 어르신 참여자로 신청</button>
+    </div>
+    <form id="applyForm">
+      <div class="form-grid">
+        <div class="field"><label>성함 (소속/연령)</label><input id="fName" required placeholder="예: 이민정 (동국대 사복 3)" /></div>
+        <div class="field"><label>연락처 뒤 4자리 (본인 확인용)</label><input id="fPhone" maxlength="4" required placeholder="예: 1243" /></div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>함께 배우고·도울 핵심 주제</label>
+        <div class="chip-pick" id="interestChips">
+          <button type="button" class="cpick active" data-val="키오스크·배달">키오스크·배달</button>
+          <button type="button" class="cpick" data-val="모바일 뱅킹·피싱예방">모바일 뱅킹·피싱예방</button>
+          <button type="button" class="cpick" data-val="사진·AI 손주카드">사진·AI 손주카드</button>
+          <button type="button" class="cpick" data-val="길찾기·병원예약">길찾기·병원예약</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>희망 시간대</label>
+        <div class="chip-pick" id="timeChips">
+          <button type="button" class="cpick active" data-val="토요일 오전 10시">토요일 오전 10시</button>
+          <button type="button" class="cpick" data-val="토요일 오후 2시">토요일 오후 2시</button>
+          <button type="button" class="cpick" data-val="수요일 오후 3시">수요일 오후 3시</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;"><label>짝꿍에게 전할 한마디 (선택)</label><input id="fNote" placeholder="예: 천천히 반복하면서 카페 주문 꼭 성공해 봐요!" /></div>
+      <button type="submit" class="submit-btn">신청 완료 및 실시간 매칭 확인하기</button>
+    </form>
+    <div class="toast" id="applyToast"></div>
+  </section>
+
+  <section class="sec" id="schedule">
+    <div class="sec-head">
+      <div><h2>4주 동행 커리큘럼</h2><p class="sec-sub">회차마다 ‘실제 현장 미션 1가지’를 함께 완수합니다.</p></div>
+    </div>
+    <div class="timeline">
+      <div class="t-row"><div class="t-time">1주차</div><div><div class="t-title">짝꿍 인사 & 카페 키오스크 실전 주문</div><div class="t-desc">복지관 인근 카페에서 메뉴 고르기·옵션 선택·카드 결제까지 어르신 단독 주문 도전</div></div></div>
+      <div class="t-row"><div class="t-time">2주차</div><div><div class="t-title">보이스피싱·스미싱 철벽 방어</div><div class="t-desc">사칭 문자 구별 퀴즈, 보안 앱 설치, 은행 앱 안전 송금 한도 점검</div></div></div>
+      <div class="t-row"><div class="t-time">3주차</div><div><div class="t-title">AI로 만드는 우리 가족·손주 축하카드</div><div class="t-desc">사진첩 정리 후 AI 문구·이미지 카드를 만들어 가족 단톡방에 바로 전송</div></div></div>
+      <div class="t-row"><div class="t-time">4주차</div><div><div class="t-title">나홀로 병원·길찾기 & 수료 티타임</div><div class="t-desc">카카오맵 도보 길찾기 미션 완료 후 소감 나눔 및 아카이브 등록</div></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="matches">
+    <div class="sec-head">
+      <div><h2>실시간 짝꿍 매칭 현황</h2><p class="sec-sub">방금 신청한 분들도 즉시 아래 보드에 반영됩니다.</p></div>
+      <button type="button" class="ghost-btn" id="resetDemoBtn">수업 시연용 초기화</button>
+    </div>
+    <div class="grid-2" id="matchList"></div>
+    <div style="margin-top:12px;">
+      <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">매칭 대기 중인 신청자</div>
+      <div class="grid-2" id="waitingList"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="archive">
+    <div class="sec-head">
+      <div><h2>현장 활동 아카이브</h2><p class="sec-sub">짝꿍 팀들이 직접 남긴 생생한 성공 후기입니다.</p></div>
+    </div>
+    <div class="grid-2" id="postList"></div>
+    <form id="archiveForm" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--line);">
+      <div style="font-size:13px; font-weight:700; margin-bottom:8px;">✍️ 활동 후기 바로 남기기</div>
+      <div class="form-grid">
+        <div class="field"><input id="pAuthor" required placeholder="팀명 (예: 김서연·박순자 팀)" /></div>
+        <div class="field"><select id="pTag"><option>키오스크·배달</option><option>모바일 뱅킹·피싱예방</option><option>사진·AI 손주카드</option><option>길찾기·병원예약</option></select></div>
+      </div>
+      <div class="field" style="margin-top:8px;"><input id="pTitle" required placeholder="한 줄 제목 (예: 첫 키오스크 결제 성공!)" /></div>
+      <div class="field" style="margin-top:8px;"><textarea id="pBody" rows="2" required placeholder="오늘 짝꿍과 함께 해낸 미션 소감을 적어주세요."></textarea></div>
+      <button type="submit" class="submit-btn" style="background:var(--accent); color:#fff;">아카이브에 바로 등록하기</button>
+    </form>
+  </section>
+
+  <section class="sec" id="wayfinding">
+    <div class="sec-head">
+      <div><h2>오시는 길 안내</h2><p class="sec-sub">서울 강남구 역삼로69길 22 · 강남구립대치노인복지관 3층</p></div>
+    </div>
+    <div class="steps">
+      <div class="step-box"><div class="step-no">1</div><div class="t-title">지하철 이용 시</div><div class="t-desc">2호선 선릉역 1번 출구 또는 수인분당선 한티역 2번 출구에서 도보 약 10분</div></div>
+      <div class="step-box"><div class="step-no">2</div><div class="t-title">버스 정류장</div><div class="t-desc">대치2동주민센터·포스코사거리 방면 지선 3414, 4318 / 간선 146, 360 하차</div></div>
+      <div class="step-box"><div class="step-no">3</div><div class="t-title">집결 및 출석</div><div class="t-desc">복지관 3층 프로그램실 앞 데스크에서 짝꿍 이름표 수령 (시작 10분 전 도착)</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SEED = {
+  participants: [
+    { role: "청년 멘토", name: "김서연 (동국대 사복 3)", interest: "키오스크·배달", preferred_time: "토요일 오전 10시", status: "매칭완료" },
+    { role: "어르신 참여자", name: "박순자 어르신 (74세)", interest: "키오스크·배달", preferred_time: "토요일 오전 10시", status: "매칭완료" },
+    { role: "청년 멘토", name: "이준호 (동국대 사복 2)", interest: "모바일 뱅킹·피싱예방", preferred_time: "토요일 오후 2시", status: "매칭완료" },
+    { role: "어르신 참여자", name: "최영수 어르신 (78세)", interest: "모바일 뱅킹·피싱예방", preferred_time: "토요일 오후 2시", status: "매칭완료" },
+    { role: "청년 멘토", name: "정다은 (동국대 사복 4)", interest: "사진·AI 손주카드", preferred_time: "수요일 오후 3시", status: "매칭완료" },
+    { role: "어르신 참여자", name: "한말순 어르신 (71세)", interest: "사진·AI 손주카드", preferred_time: "수요일 오후 3시", status: "매칭완료" },
+    { role: "청년 멘토", name: "박민재 (동국대 사복 3)", interest: "길찾기·병원예약", preferred_time: "토요일 오전 10시", status: "대기중" },
+    { role: "어르신 참여자", name: "윤복희 어르신 (76세)", interest: "키오스크·배달", preferred_time: "토요일 오후 2시", status: "대기중" }
+  ],
+  matches: [
+    { mentor_name: "김서연 (동국대 사복 3)", senior_name: "박순자 어르신 (74세)", interest: "키오스크·배달", preferred_time: "토요일 오전 10시" },
+    { mentor_name: "이준호 (동국대 사복 2)", senior_name: "최영수 어르신 (78세)", interest: "모바일 뱅킹·피싱예방", preferred_time: "토요일 오후 2시" },
+    { mentor_name: "정다은 (동국대 사복 4)", senior_name: "한말순 어르신 (71세)", interest: "사진·AI 손주카드", preferred_time: "수요일 오후 3시" }
+  ],
+  posts: [
+    { author: "김서연 · 박순자 팀", tag: "키오스크·배달", title: "첫 카페 키오스크 단독 주문 성공!", body: "연습용 화면으로 3번 먼저 눌러본 뒤 실제 매장에서 따뜻한 유자차 한 잔 직접 결제까지 완료했어요.", created_at: "2026-12-06 11:40" },
+    { author: "이준호 · 최영수 팀", tag: "모바일 뱅킹·피싱예방", title: "스미싱 문자 구별 퀴즈 100점", body: "최근 유행하는 택배·청첩장 사칭 문자 5가지를 비교하고 시티즌코난 보안 앱을 설치해 드렸어요.", created_at: "2026-12-06 15:50" },
+    { author: "정다은 · 한말순 팀", tag: "사진·AI 손주카드", title: "손주 생일 축하 카드 제작 완료", body: "사진첩에서 손주 웃는 사진을 골라 따뜻한 문구를 넣고 단톡방에 전송까지 해봤어요.", created_at: "2026-12-05 16:30" }
+  ]
+};
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem("dc_companion_demo_v1");
+    return raw ? JSON.parse(raw) : structuredClone(SEED);
+  } catch { return structuredClone(SEED); }
+}
+function saveLocal(st) {
+  localStorage.setItem("dc_companion_demo_v1", JSON.stringify(st));
+}
+
+let state = loadLocal();
+let selectedRole = "청년 멘토";
+let selectedInterest = "키오스크·배달";
+let selectedTime = "토요일 오전 10시";
+
+function renderAll(st) {
+  state = st || state;
+  const mentors = state.participants.filter(p => p.role === "청년 멘토").length;
+  const waiting = state.participants.filter(p => p.status === "대기중").length;
+  document.getElementById("stTotal").textContent = state.participants.length + "명";
+  document.getElementById("stMatches").textContent = state.matches.length + "팀";
+  document.getElementById("stMentors").textContent = mentors + "명";
+  document.getElementById("stWaiting").textContent = waiting + "명";
+
+  const mBox = document.getElementById("matchList");
+  mBox.innerHTML = "";
+  state.matches.forEach(m => {
+    const card = document.createElement("div");
+    card.className = "mini-card";
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;"><span class="badge">매칭 완료</span><span style="font-size:11.5px;color:var(--muted);"></span></div><div style="font-weight:700;font-size:14px;"></div><div style="font-size:12.5px;color:var(--muted);margin-top:3px;"></div>`;
+    card.children[0].children[1].textContent = m.preferred_time;
+    card.children[1].textContent = m.mentor_name + " ↔ " + m.senior_name;
+    card.children[2].textContent = "주제: " + m.interest;
+    mBox.appendChild(card);
+  });
+
+  const wBox = document.getElementById("waitingList");
+  wBox.innerHTML = "";
+  const waiters = state.participants.filter(p => p.status === "대기중");
+  if (!waiters.length) {
+    wBox.innerHTML = `<div style="font-size:13px;color:var(--muted);">현재 대기 중인 신청자가 없어요.</div>`;
+  } else {
+    waiters.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "mini-card";
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;"><span class="badge wait">매칭 대기중</span><span style="font-size:11.5px;color:var(--muted);"></span></div><div style="font-weight:700;font-size:13.5px;"></div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;"></div>`;
+      card.children[0].children[1].textContent = w.role;
+      card.children[1].textContent = w.name;
+      card.children[2].textContent = w.interest + " · " + w.preferred_time;
+      wBox.appendChild(card);
+    });
+  }
+
+  const pBox = document.getElementById("postList");
+  pBox.innerHTML = "";
+  state.posts.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "mini-card";
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;"><span class="badge accent"></span><span style="font-size:11px;color:var(--muted);"></span></div><div style="font-weight:700;font-size:14px;margin-bottom:4px;"></div><div style="font-size:13px;color:var(--muted);margin-bottom:6px;"></div><div style="font-size:12px;font-weight:600;"></div>`;
+    card.children[0].children[0].textContent = p.tag;
+    card.children[0].children[1].textContent = p.created_at;
+    card.children[1].textContent = p.title;
+    card.children[2].textContent = p.body;
+    card.children[3].textContent = "— " + p.author;
+    pBox.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedRole = btn.dataset.role;
+  });
+});
+document.querySelectorAll("#interestChips .cpick").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#interestChips .cpick").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedInterest = btn.dataset.val;
+  });
+});
+document.querySelectorAll("#timeChips .cpick").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#timeChips .cpick").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedTime = btn.dataset.val;
+  });
+});
+
+document.getElementById("applyForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("fName").value.trim();
+  if (!name) return;
+  const opp = selectedRole === "청년 멘토" ? "어르신 참여자" : "청년 멘토";
+  let partner = state.participants.find(p => p.role === opp && p.status === "대기중" && p.interest === selectedInterest);
+  if (!partner) partner = state.participants.find(p => p.role === opp && p.status === "대기중" && p.preferred_time === selectedTime);
+
+  const entry = { role: selectedRole, name, interest: selectedInterest, preferred_time: selectedTime, status: partner ? "매칭완료" : "대기중" };
+  state.participants.unshift(entry);
+  const toast = document.getElementById("applyToast");
+  toast.style.display = "block";
+  if (partner) {
+    partner.status = "매칭완료";
+    const mentor_name = selectedRole === "청년 멘토" ? name : partner.name;
+    const senior_name = selectedRole === "청년 멘토" ? partner.name : name;
+    state.matches.unshift({ mentor_name, senior_name, interest: selectedInterest, preferred_time: selectedTime });
+    toast.textContent = `🎉 즉시 매칭 성사! [${mentor_name} ↔ ${senior_name}] (${selectedInterest}, ${selectedTime})`;
+  } else {
+    toast.textContent = `✅ 접수 완료! '${name}' 님이 매칭 대기열에 등록되었습니다.`;
+  }
+  saveLocal(state);
+  renderAll(state);
+  e.target.reset();
+});
+
+document.getElementById("archiveForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const author = document.getElementById("pAuthor").value.trim();
+  const tag = document.getElementById("pTag").value;
+  const title = document.getElementById("pTitle").value.trim();
+  const body = document.getElementById("pBody").value.trim();
+  if (!author || !title || !body) return;
+  const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+  state.posts.unshift({ author, tag, title, body, created_at: now });
+  saveLocal(state);
+  renderAll(state);
+  e.target.reset();
+});
+
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  localStorage.removeItem("dc_companion_demo_v1");
+  document.getElementById("applyToast").style.display = "none";
+  renderAll(structuredClone(SEED));
+});
+
+renderAll(state);
+</script>
+</body>
+</html>
