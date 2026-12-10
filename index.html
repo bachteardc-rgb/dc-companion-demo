@@ -180,10 +180,14 @@
   .sec h2 { font-size: 19px; margin: 0; }
   .sec-sub { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
   .seg-group {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     margin-bottom: 14px;
+  }
+  .seg-group .seg-btn:last-child {
+    width: calc(100% - 2ch);
+    margin-left: 2ch;
   }
   .seg-btn {
     padding: 11px 12px;
@@ -577,10 +581,38 @@ document.querySelectorAll("#timeChips .cpick").forEach(btn => {
   });
 });
 
+// 실제 접수 기록: 신청 내용을 연결된 구글시트(구글폼)로 보냅니다.
+// 아래 값을 채우면 브라우저 저장소와 별개로 구글시트에 한 줄씩 쌓입니다.
+const APPLY_SHEET = {
+  endpoint: "https://docs.google.com/forms/d/e/1FAIpQLSdYKK47iBSxAxACOomyGviBGi3m9kuF4_9LrfaEPygQwmFo0Q/formResponse",
+  entries: {
+    role: "entry.1782436",
+    name: "entry.1673454388",
+    phone: "entry.159859524",
+    interest: "entry.1145071564",
+    slot: "entry.1349668743",
+    memo: "entry.1859822435",
+  },
+};
+
+function sendToSheet(payload) {
+  if (!APPLY_SHEET.endpoint.startsWith("https://docs.google.com/forms/")) return;
+  const fd = new FormData();
+  Object.keys(APPLY_SHEET.entries).forEach((key) => {
+    const id = APPLY_SHEET.entries[key];
+    if (!id || payload[key] == null) return;
+    fd.append(id, payload[key]);
+  });
+  fetch(APPLY_SHEET.endpoint, { method: "POST", mode: "no-cors", body: fd }).catch(() => {});
+}
+
 document.getElementById("applyForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("fName").value.trim();
   if (!name) return;
+  const phone = document.getElementById("fPhone").value.trim();
+  const memo = (document.getElementById("fNote") ? document.getElementById("fNote").value : "").trim();
+  sendToSheet({ role: selectedRole, name, phone, interest: selectedInterest, slot: selectedTime, memo });
   const opp = selectedRole === "청년 멘토" ? "어르신 참여자" : "청년 멘토";
   let partner = state.participants.find(p => p.role === opp && p.status === "대기중" && p.interest === selectedInterest);
   if (!partner) partner = state.participants.find(p => p.role === opp && p.status === "대기중" && p.preferred_time === selectedTime);
