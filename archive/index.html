@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>정하람 · 기록하는 사람 (예시)</title>
+<style>
+  :root{
+    --paper:#f4efe4; --card:#fffdf8; --ink:#1f2420; --muted:#6d7268; --line:#ddd5c4;
+    --stamp:#1f6b4a; --stamp-soft:#e3efe7; --warn:#a2531f; --warn-soft:#f6e6d8; --draft:#5a5f6b; --draft-soft:#e9e9ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#141613; --card:#1c201c; --ink:#eef1ea; --muted:#9aa298; --line:#2e332c;
+      --stamp:#7fd8a6; --stamp-soft:#17301f; --warn:#e0a06a; --warn-soft:#33241a; --draft:#a9b0bd; --draft-soft:#23262c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--paper); color:var(--ink);
+    font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif; line-height:1.55;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));}
+  .wrap{max-width:880px; margin:0 auto; padding:28px 20px}
+  .flag{display:inline-block; font-size:12px; letter-spacing:.08em; color:var(--warn);
+    border:1px dashed var(--warn); border-radius:999px; padding:4px 10px; margin-bottom:18px}
+  header h1{font-family:"Black Han Sans",Pretendard,sans-serif; font-size:clamp(30px,7vw,46px); line-height:1.15; margin:0 0 8px; letter-spacing:-.01em}
+  header .who{font-size:14px; color:var(--muted)}
+  header .lead{font-size:clamp(15px,3.6vw,18px); margin:14px 0 0; max-width:46ch}
+  .rule{height:1px; background:var(--line); margin:26px 0}
+  h2{font-size:13px; letter-spacing:.16em; color:var(--muted); margin:0 0 14px; font-weight:800}
+  .how{display:grid; gap:10px; grid-template-columns:1fr}
+  @media(min-width:640px){ .how{grid-template-columns:repeat(3,1fr)} }
+  .how div{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px}
+  .how b{display:block; font-size:15px; margin-bottom:4px}
+  .how span{font-size:13.5px; color:var(--muted)}
+  .how em{font-family:"JetBrains Mono",ui-monospace,monospace; font-style:normal; font-size:12px; color:var(--stamp); display:block; margin-bottom:6px}
+  .apps{display:grid; gap:14px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 16px 14px; position:relative}
+  .card .top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .card h3{margin:0; font-size:clamp(17px,4.2vw,21px)}
+  .badge{font-size:11.5px; font-weight:800; border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .b-live{background:var(--stamp-soft); color:var(--stamp)}
+  .b-wait{background:var(--warn-soft); color:var(--warn)}
+  .b-draft{background:var(--draft-soft); color:var(--draft)}
+  .card .desc{font-size:14.5px; color:var(--muted); margin:6px 0 12px}
+  .pair{display:grid; gap:8px; grid-template-columns:1fr}
+  @media(min-width:640px){ .pair{grid-template-columns:1fr 1fr} }
+  .pair div{background:color-mix(in srgb, var(--paper) 60%, var(--card)); border-radius:10px; padding:10px 12px}
+  .pair b{display:block; font-size:11.5px; letter-spacing:.1em; color:var(--muted); margin-bottom:3px}
+  .pair p{margin:0; font-size:13.5px}
+  .tools{margin:12px 0 0; font-size:12.5px; color:var(--muted); font-family:"JetBrains Mono",ui-monospace,monospace}
+  .links{display:flex; gap:14px; margin-top:12px; font-size:13.5px; font-weight:700; flex-wrap:wrap}
+  .links a{color:var(--stamp); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--stamp) 40%, transparent)}
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  th{text-align:left; font-size:11.5px; letter-spacing:.1em; color:var(--muted); border-bottom:1px solid var(--line); padding:8px 6px}
+  td{padding:9px 6px; border-bottom:1px solid var(--line); vertical-align:top}
+  td:first-child{font-family:"JetBrains Mono",ui-monospace,monospace; color:var(--muted); white-space:nowrap}
+  .now{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--stamp); border-radius:12px; padding:14px 16px}
+  .now p{margin:0; font-size:15px}
+  .now p + p{margin-top:6px; color:var(--muted); font-size:13.5px}
+  footer{margin-top:28px; font-size:12.5px; color:var(--muted)}
+  footer a{color:inherit}
+  .note{margin-top:10px; font-size:12px; color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="flag">가상 인물 예시 · 템플릿 미리보기</div>
+
+  <header>
+    <h1>정하람</h1>
+    <div class="who">사회복지학과 3학년 · 노인복지관 현장실습 2회 · 장애학생지원센터 직무인턴</div>
+    <p class="lead">어르신이 스마트폰 앞에서 멈추는 순간을 기록하고, 그 자리에서 쓸 수 있는 작은 화면으로 만듭니다.</p>
+  </header>
+
+  <div class="rule"></div>
+
+  <h2>하는 방식</h2>
+  <div class="how">
+    <div><em>01</em><b>듣는다</b><span>현장에서 막히는 장면을 그대로 받아 적습니다.</span></div>
+    <div><em>02</em><b>작게 만든다</b><span>하루 안에 써 볼 수 있는 한 화면으로 만듭니다.</span></div>
+    <div><em>03</em><b>현장에서 고친다</b><span>써 본 사람 앞에서 고치고 다시 배포합니다.</span></div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>만든 것</h2>
+  <div class="apps">
+
+    <article class="card">
+      <div class="top">
+        <h3>2026 청년-어르신 디지털 동행 짝꿍</h3>
+        <span class="badge b-live">배포중</span>
+      </div>
+      <p class="desc">청년 멘토와 어르신을 1:1로 연결해, 키오스크 주문부터 스미싱 구별까지 함께 해 보는 4주 동행 신청 페이지</p>
+      <div class="pair">
+        <div><b>들은 것</b><p>배운 뒤에도 혼자 하려면 멈춘다. 옆에서 한 번 더 기다려 주는 사람이 없다.</p></div>
+        <div><b>만든 것</b><p>페이지 안에서 바로 신청받고, 주제·시간대가 맞으면 즉시 짝꿍으로 연결. 접수는 시트에 쌓인다.</p></div>
+      </div>
+      <p class="tools">HTML · CSS · JavaScript · GitHub · Vercel · Google Form</p>
+      <div class="links">
+        <a href="https://dc-companion-demo.vercel.app" target="_blank" rel="noopener">써 보기</a>
+        <a href="https://github.com/bachteardc-rgb/dc-companion-demo" target="_blank" rel="noopener">코드 보기</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>경로식당 배식 순서 안내</h3>
+        <span class="badge b-live">배포중</span>
+      </div>
+      <p class="desc">배식대 앞에서 순서를 놓치는 어르신을 위해 한 화면에 큰 글씨로 보여 주는 안내판</p>
+      <div class="pair">
+        <div><b>들은 것</b><p>입구 안내문이 작아서 어디로 가야 하는지 매번 다시 묻는다.</p></div>
+        <div><b>만든 것</b><p>태블릿 거치대로 쓰는 4단계 안내 화면. 글씨를 키우고 단계마다 그림을 넣었다.</p></div>
+      </div>
+      <p class="tools">HTML · CSS · Gemini</p>
+      <div class="links"><a href="#" target="_blank" rel="noopener">써 보기</a></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>실습일지 정리 도우미</h3>
+        <span class="badge b-wait">준비중</span>
+      </div>
+      <p class="desc">실습일지 초안을 쓰면 항목별로 빠진 곳을 표시해 주는 도구</p>
+      <div class="pair">
+        <div><b>들은 것</b><p>일지 항목이 많아 무엇을 빠뜨렸는지 스스로 확인하기 어렵다.</p></div>
+        <div><b>만든 것</b><p>붙여 넣은 글을 항목 8개와 비교해 빈칸을 표시. 개인정보는 저장하지 않는다.</p></div>
+      </div>
+      <p class="tools">HTML · JavaScript · Claude</p>
+      <div class="links"><a href="#" target="_blank" rel="noopener">시연 보기</a></div>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>어르신 말벗 대화 카드</h3>
+        <span class="badge b-draft">시안</span>
+      </div>
+      <p class="desc">방문 요양보호사가 대화를 시작할 때 쓰는 질문 카드 20장</p>
+      <div class="pair">
+        <div><b>들은 것</b><p>같은 질문이 반복되어 대화가 금방 끊긴다.</p></div>
+        <div><b>만든 것</b><p>계절·가족·추억으로 나눈 카드 20장과, 답을 들은 뒤 이어 갈 질문 한 줄.</p></div>
+      </div>
+      <p class="tools">HTML · CSS</p>
+      <div class="links"><a href="#" target="_blank" rel="noopener">시안 보기</a></div>
+    </article>
+
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>이력</h2>
+  <table>
+    <thead><tr><th>기간</th><th>현장</th><th>역할</th></tr></thead>
+    <tbody>
+      <tr><td>2026.09–12</td><td>강남구립대치노인복지관</td><td>현장실습 · 디지털 교육 보조</td></tr>
+      <tr><td>2026.03–08</td><td>가톨릭대 장애학생지원센터</td><td>직무인턴 · 시설 조사 지원</td></tr>
+      <tr><td>2025.09–2026.02</td><td>지역아동센터</td><td>학습 멘토</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rule"></div>
+
+  <h2>지금 하는 일</h2>
+  <div class="now">
+    <p>노인복지관 3곳의 배식 안내 화면을 같은 틀로 다시 만들고 있습니다.</p>
+    <p>다음 계획 — 신청 페이지에 문자 알림을 붙여, 매칭 결과를 바로 받게 하기.</p>
+  </div>
+
+  <footer>
+    <div>깃허브 <a href="https://github.com/bachteardc-rgb" target="_blank" rel="noopener">github.com/example-haram</a> · 메일 haram@example.com</div>
+    <div class="note">이 페이지는 수업용 템플릿 미리보기입니다. 인물·기관·이력은 모두 가상이며, 첫 카드의 앱과 링크만 실제입니다.</div>
+  </footer>
+</div>
+</body>
+</html>
