@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>한 시간의 기록 · 모션 타임라인</title>
+<style>
+  :root{
+    --bg:#0e1311; --surface:#161d1a; --line:#26312c; --ink:#eef3ef; --muted:#8ea099;
+    --accent:#7ee2a8; --warn:#f2b23c; --fail:#ef7d6b;
+    --mono:"JetBrains Mono","D2Coding",ui-monospace,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f5f4ef; --surface:#ffffff; --line:#dcd9cf; --ink:#141a17; --muted:#5f6b64;
+      --accent:#1b7a4b; --warn:#a86500; --fail:#b23c2a; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    display:flex; justify-content:center;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+  .stage{
+    width:100%; max-width:760px; min-height:100vh;
+    display:flex; flex-direction:column;
+    padding:22px 20px 26px;
+  }
+  header{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .act{font-size:13px; letter-spacing:.14em; color:var(--muted); font-weight:700}
+  .clock{font-family:var(--mono); font-size:clamp(30px,9vw,54px); font-weight:700; letter-spacing:-.02em}
+  .date{font-family:var(--mono); font-size:13px; color:var(--muted)}
+  .rule{height:2px; background:var(--line); margin:14px 0 4px; position:relative; overflow:hidden; border-radius:2px}
+  .rule i{position:absolute; inset:0 auto 0 0; width:0%; background:var(--accent); transition:width .6s ease}
+  .rows{flex:1; display:flex; flex-direction:column; gap:10px; margin-top:16px}
+  .row{
+    display:grid; grid-template-columns:64px 1fr; gap:12px; align-items:start;
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; opacity:0; transform:translateY(10px);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .row.on{opacity:1; transform:none}
+  .row .t{font-family:var(--mono); font-size:13px; color:var(--muted); padding-top:2px}
+  .row .c b{display:block; font-size:clamp(16px,4.2vw,20px); line-height:1.35; font-weight:800}
+  .row .c span{display:block; margin-top:4px; font-size:clamp(13px,3.4vw,15px); color:var(--muted); line-height:1.4}
+  .row.bad{border-color:color-mix(in srgb,var(--fail) 55%, var(--line))}
+  .row.bad .t{color:var(--fail)}
+  .row.warn{border-color:color-mix(in srgb,var(--warn) 55%, var(--line))}
+  .row.warn .t{color:var(--warn)}
+  .row.key{border-color:color-mix(in srgb,var(--accent) 60%, var(--line))}
+  .row.key .t{color:var(--accent)}
+  .bubble{background:transparent; border-left:3px solid var(--accent); padding-left:12px}
+  .bubble b{font-weight:700}
+  .summary{
+    margin-top:18px; border-top:1px dashed var(--line); padding-top:14px;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+    opacity:0; transition:opacity .5s ease;
+  }
+  .summary.on{opacity:1}
+  .kpi{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+  .kpi em{display:block; font-style:normal; font-size:12px; color:var(--muted)}
+  .kpi b{display:block; font-family:var(--mono); font-size:clamp(18px,5vw,24px); margin-top:2px}
+  footer{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px}
+  .url{font-family:var(--mono); font-size:12px; color:var(--muted); word-break:break-all}
+  .btns{display:flex; gap:8px; flex-shrink:0}
+  button{
+    font:inherit; font-size:13px; font-weight:700; color:var(--ink);
+    background:transparent; border:1px solid var(--line); border-radius:999px;
+    padding:8px 14px; cursor:pointer;
+  }
+  button:active{transform:scale(.97)}
+  .hint{font-size:12px; color:var(--muted); margin-top:8px}
+</style>
+</head>
+<body>
+<div class="stage">
+  <header>
+    <div>
+      <div class="act" id="actLabel">ACT 1 · 제작</div>
+      <div class="date" id="dateLabel">2026.12.07 밤</div>
+    </div>
+    <div class="clock" id="clock">23:39</div>
+  </header>
+  <div class="rule"><i id="bar"></i></div>
+  <div class="rows" id="rows"></div>
+  <div class="summary" id="summary">
+    <div class="kpi"><em>제작</em><b>16분</b></div>
+    <div class="kpi"><em>배포·인증</em><b>30분</b></div>
+    <div class="kpi"><em>2차 인증</em><b>3회</b></div>
+    <div class="kpi"><em>빌드</em><b>9초</b></div>
+  </div>
+  <footer>
+    <div class="url">dc-companion-demo.vercel.app</div>
+    <div class="btns">
+      <button id="pause">일시정지</button>
+      <button id="replay">다시</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const acts = [
+  {
+    label: "ACT 1 · 제작", date: "2026.12.07 밤", start: "23:39",
+    items: [
+      {t:"23:39", k:"bubble", title:"“다른 AI랑 뭐가 다른데? 굳이 학생들이 이걸 해야 해?”", sub:"→ 답: 다르다. 단, 예시가 약하면 설득이 안 된다"},
+      {t:"23:40", k:"bubble bad", title:"“니가 만든 예시는 좀 허접해 … 구글폼 쓸 거면 에이전트가 뭐냐”", sub:"→ 구글폼 제거. 페이지 안에서 바로 신청"},
+      {t:"23:41", k:"bubble", title:"“원하는 퀄리티는 서사협 등반대회 웹앱이야”", sub:"→ 기준 1개 확정"},
+      {t:"23:42", k:"", title:"“찾아서 보고 가늠해줘”", sub:"→ 참고 앱 화면 확인, 구성 5개로 재설계"},
+      {t:"23:44", k:"", title:"“깃허브·버셀 등록까지 가능해? 초보들 데리고?”", sub:"→ GitHub 업로드는 가능, 새 저장소 생성은 불가"},
+      {t:"23:49", k:"bubble key", title:"“지금 네가 만든 것 내 깃허브에 올려 보자”", sub:"→ GitHub 연결 시작"},
+      {t:"23:53", k:"warn", title:"막힘 · 저장소 생성 권한 없음", sub:"→ 그날은 여기서 멈춤"},
+      {t:"23:55", k:"", title:"“내일 새 저장소는 내가 만들어줄게”", sub:"→ 다음 날로"}
+    ]
+  },
+  {
+    label: "ACT 2 · 배포", date: "2026.12.11 아침", start: "07:42",
+    items: [
+      {t:"07:42", k:"bubble key", title:"“예시로 만든 미니앱을 깃허브에 등록하고 버셀로 배포하고 싶어”", sub:"→ 공개 저장소 dc-companion-demo"},
+      {t:"07:43", k:"warn", title:"막힘 · GitHub 로그인", sub:"비밀번호 1차 실패 → 재입력 → 2단계 인증 6자리"},
+      {t:"07:54", k:"", title:"저장소 생성 → 코드 푸시", sub:"사용자가 화면에서 20초, 푸시는 자동"},
+      {t:"08:09", k:"warn", title:"막힘 · Vercel 자체 2차 인증", sub:"GitHub 1회 + Vercel 2회, 총 3회"},
+      {t:"08:09", k:"key", title:"Deploy → 9초 → 주소 생성", sub:"dc-companion-demo.vercel.app"},
+      {t:"08:13", k:"", title:"버튼 배치 수정 → 푸시 → 자동 재배포", sub:"사람이 누르는 버튼 없음"},
+      {t:"08:28", k:"key", title:"신청 → 구글폼 → 구글시트 연결", sub:"관리자 화면 = 시트"}
+    ]
+  }
+];
+
+const rowsEl = document.getElementById("rows");
+const clockEl = document.getElementById("clock");
+const actEl = document.getElementById("actLabel");
+const dateEl = document.getElementById("dateLabel");
+const barEl = document.getElementById("bar");
+const summaryEl = document.getElementById("summary");
+const pauseBtn = document.getElementById("pause");
+
+let actIdx = 0, itemIdx = 0, timer = null, paused = false, nodes = [];
+
+function buildAct(i){
+  const act = acts[i];
+  actEl.textContent = act.label;
+  dateEl.textContent = act.date;
+  rowsEl.innerHTML = "";
+  nodes = act.items.map(it => {
+    const d = document.createElement("div");
+    d.className = "row " + (it.k || "");
+    d.innerHTML = `<div class="t">${it.t}</div><div class="c"><b>${it.title}</b><span>${it.sub}</span></div>`;
+    rowsEl.appendChild(d);
+    return d;
+  });
+  clockEl.textContent = act.start;
+  barEl.style.width = "0%";
+  summaryEl.classList.remove("on");
+}
+
+function step(){
+  const act = acts[actIdx];
+  if (itemIdx >= act.items.length){
+    if (actIdx < acts.length - 1){
+      actIdx += 1; itemIdx = 0;
+      buildAct(actIdx);
+      timer = setTimeout(step, 700);
+      return;
+    }
+    summaryEl.classList.add("on");
+    barEl.style.width = "100%";
+    clearInterval(timer);
+    timer = setTimeout(() => { actIdx = 0; itemIdx = 0; buildAct(0); timer = setTimeout(step, 700); }, 6500);
+    return;
+  }
+  nodes[itemIdx].classList.add("on");
+  clockEl.textContent = act.items[itemIdx].t;
+  itemIdx += 1;
+  const done = (actIdx + itemIdx / act.items.length) / acts.length;
+  barEl.style.width = Math.min(100, done * 100) + "%";
+  timer = setTimeout(step, 2100);
+}
+
+function start(){
+  clearTimeout(timer);
+  actIdx = 0; itemIdx = 0;
+  buildAct(0);
+  timer = setTimeout(step, 600);
+}
+
+pauseBtn.addEventListener("click", () => {
+  paused = !paused;
+  if (paused){ clearTimeout(timer); pauseBtn.textContent = "계속"; }
+  else { pauseBtn.textContent = "일시정지"; timer = setTimeout(step, 400); }
+});
+document.getElementById("replay").addEventListener("click", () => { paused = false; pauseBtn.textContent = "일시정지"; start(); });
+
+start();
+</script>
+</body>
+</html>
